@@ -1,7 +1,8 @@
 /**
  * Mapa interactivo de los 272 municipios de Navarra
- * Estilo editorial limpio (sin mapa base recargado, coropleta sobre lienzo neutro)
- * Compatible con GeoJSON oficial de IDENA / IGN / INE en data/navarra_municipios.geojson
+ * - Coropleta editorial limpia sobre lienzo neutro
+ * - Tooltip único flotante (evita carteles fijos o duplicados al mover el ratón)
+ * - Logotipos de candidaturas con fallback seguro
  */
 window.DN_MAP = (() => {
   const CFG = window.DN_CONFIG;
@@ -15,14 +16,13 @@ window.DN_MAP = (() => {
   let mapMode = 'winner'; // 'winner' | 'participation'
   let lastRenderArgs = null;
   let layerByCode = {};
+  let hoveredLayer = null;
 
-  // Extrae el código municipal de 3 dígitos (001-909) desde cualquier esquema oficial (IDENA, IGN, INE)
   function extractMunCode(props, munsByCode, munsBySlug) {
     if (!props) return null;
 
-    // 1. Intentar por códigos numéricos habituales
     const codeKeys = [
-      'CMUN', 'cmun', 'COD_MUN', 'cod_mun', 'CODIGO', 'codigo',
+      'CMUN', 'cmun', 'CMUNICIPIO', 'cmunicipio', 'COD_MUN', 'cod_mun', 'CODIGO', 'codigo',
       'CUMUN', 'cumun', 'INE', 'ine', 'ine_code', 'COD_INE', 'cod_ine',
       'NATCODE', 'natcode', 'c_muni', 'MUNI', 'muni', 'id'
     ];
@@ -30,14 +30,14 @@ window.DN_MAP = (() => {
       if (props[k] === undefined || props[k] === null) continue;
       const raw = String(props[k]).replace(/\D/g, '');
       if (!raw) continue;
-      // Caso 3 dígitos directos (ej. "201")
-      if (raw.length === 3 && munsByCode[raw]) return raw;
-      // Caso 5 dígitos INE provincia+municipio (ej. "31201")
+      if (raw.length <= 3) {
+        const c3 = raw.padStart(3, '0');
+        if (munsByCode[c3]) return c3;
+      }
       if (raw.length === 5 && raw.startsWith('31')) {
         const c3 = raw.slice(2);
         if (munsByCode[c3]) return c3;
       }
-      // Caso NATCODE IGN 11 dígitos (ej. "34153131201")
       if (raw.length >= 5) {
         const last3 = raw.slice(-3);
         const prev2 = raw.slice(-5, -3);
@@ -45,7 +45,6 @@ window.DN_MAP = (() => {
       }
     }
 
-    // 2. Fallback por nombre del municipio
     const nameKeys = ['NAMEUNIT', 'NOMBRE', 'nombre', 'MUNICIPIO', 'municipio', 'name', 'NAME', 'NOM_MUN', 'rotulo'];
     for (const k of nameKeys) {
       if (!props[k]) continue;
@@ -71,7 +70,13 @@ window.DN_MAP = (() => {
     return CFG.parties[s] || CFG.parties[s.toUpperCase()] || {
       color: CFG.defaultPartyColor,
       shortName: s,
+      logo: null,
     };
+  }
+
+  function renderLogoImg(meta, cls = 'party-logo-xs') {
+    if (!meta || !meta.logo) return '';
+    return `<img src="${meta.logo}" alt="" class="${cls}" loading="lazy" onerror="this.style.display='none'">`;
   }
 
   function fmtPct(n) {
@@ -82,12 +87,44 @@ window.DN_MAP = (() => {
     return new Intl.NumberFormat('es-ES').format(Math.round(n || 0));
   }
 
+  // Gestión del tooltip único flotante (imposible que se acumulen carteles)
+  function showFloatingTooltip(html, originalEvent) {
+    const tt = document.getElementById('mapTooltip');
+    const stage = document.querySelector('.map-stage');
+    if (!tt || !stage || !originalEvent) return;
+
+    tt.innerHTML = html;
+    tt.classList.remove('hidden');
+
+    const rect = stage.getBoundingClientRect();
+    const x = originalEvent.clientX - rect.left;
+    const y = originalEvent.clientY - rect.top;
+
+    const ttW = tt.offsetWidth || 210;
+    const ttH = tt.offsetHeight || 72;
+
+    let left = x + 14;
+    let top = y - ttH - 12;
+
+    if (left + ttW > rect.width - 10) left = x - ttW - 14;
+    if (left < 10) left = 10;
+    if (top < 10) top = y + 16;
+
+    tt.style.left = `${left}px`;
+    tt.style.top = `${top}px`;
+  }
+
+  function hideFloatingTooltip() {
+    const tt = document.getElementById('mapTooltip');
+    if (tt) tt.classList.add('hidden');
+  }
+
   function initLeaflet() {
     if (map || typeof L === 'undefined') return;
 
     map = L.map('navarraMap', {
       zoomControl: true,
-      scrollWheelZoom: false, // Evita secuestrar el scroll en móvil y escritorio
+      scrollWheelZoom: false,
       attributionControl: false,
       minZoom: 7,
       maxZoom: 13,
@@ -95,6 +132,19 @@ window.DN_MAP = (() => {
     });
 
     map.setView([42.695, -1.676], 8.5);
+
+    // Ocultar cartel siempre que se mueva, haga zoom o salga el puntero del mapa
+    map.on('movestart zoomstart', hideFloatingTooltip);
+    const mapEl = document.getElementById('navarraMap');
+    if (mapEl) {
+      mapEl.addEventListener('mouseleave', () => {
+        hideFloatingTooltip();
+        if (hoveredLayer && geoLayer) {
+          geoLayer.resetStyle(hoveredLayer);
+          hoveredLayer = null;
+        }
+      });
+    }
   }
 
   async function ensureGeoLoaded() {
@@ -142,7 +192,6 @@ window.DN_MAP = (() => {
       return;
     }
 
-    // Contar municipios ganados por cada partido
     const counts = {};
     for (const m of munsList) {
       if (m.pctEscrutado <= 0) continue;
@@ -166,6 +215,7 @@ window.DN_MAP = (() => {
 
   async function update({ munsData, selectedMunCode, selectedYear, onSelectMun }) {
     lastRenderArgs = { munsData, selectedMunCode, selectedYear, onSelectMun };
+    hideFloatingTooltip();
     await ensureGeoLoaded();
 
     if (geoError || !geoData) {
@@ -184,6 +234,7 @@ window.DN_MAP = (() => {
       geoLayer = null;
     }
     layerByCode = {};
+    hoveredLayer = null;
 
     geoLayer = L.geoJSON(geoData, {
       style: (feature) => {
@@ -191,7 +242,7 @@ window.DN_MAP = (() => {
         const m = code ? byCode[code] : null;
         const isSelected = Boolean(selectedMunCode && code === selectedMunCode);
 
-        let fillColor = '#E5E7EB'; // Sin datos / 0% escrutado
+        let fillColor = '#E5E7EB';
         let fillOpacity = 0.9;
 
         if (m && m.pctEscrutado > 0) {
@@ -201,13 +252,11 @@ window.DN_MAP = (() => {
             const top = [...m.candidaturas].sort((a, b) => b.votos - a.votos)[0];
             if (top && top.votos > 0) {
               fillColor = getPartyMeta(top.siglas).color;
-              // Sutil variación de opacidad según fuerza de la victoria (entre 0.55 y 0.95)
               fillOpacity = Math.min(0.95, Math.max(0.55, 0.45 + (top.pct / 100)));
             }
           }
         }
 
-        // Si hay un municipio activo, atenuamos ligeramente el resto para destacar el seleccionado
         if (selectedMunCode && !isSelected) {
           fillOpacity = fillOpacity * 0.45;
         }
@@ -229,41 +278,47 @@ window.DN_MAP = (() => {
 
         const top = [...m.candidaturas].sort((a, b) => b.votos - a.votos)[0];
         const hasVotes = m.pctEscrutado > 0 && top && top.votos > 0;
+        const meta = hasVotes ? getPartyMeta(top.siglas) : null;
+
         const winnerHtml = hasVotes
-          ? `<div class="map-tt-row"><span class="map-tt-dot" style="background:${getPartyMeta(top.siglas).color}"></span><strong>${getPartyMeta(top.siglas).shortName}</strong> · ${fmtPct(top.pct)} (${fmtInt(top.votos)} v.)</div>`
+          ? `<div class="map-tt-row">${renderLogoImg(meta)}<span class="map-tt-dot" style="background:${meta.color}"></span><strong>${meta.shortName}</strong> · ${fmtPct(top.pct)} (${fmtInt(top.votos)} v.)</div>`
           : `<div class="map-tt-row" style="color:#6B7280">Escrutinio pendiente (0%)</div>`;
 
-        layer.bindTooltip(`
-          <div class="map-tooltip">
-            <div class="map-tt-title">${m.nombre}</div>
-            ${winnerHtml}
-            <div class="map-tt-meta">Escrutado: ${fmtPct(m.pctEscrutado)} · Part.: ${fmtPct(m.pctParticipacion)}</div>
-          </div>
-        `, { sticky: true, direction: 'top', opacity: 0.97 });
+        const tooltipHtml = `
+          <div class="map-tt-title">${m.nombre}</div>
+          ${winnerHtml}
+          <div class="map-tt-meta">Escrutado: ${fmtPct(m.pctEscrutado)} · Part.: ${fmtPct(m.pctParticipacion)}</div>
+        `;
 
         layer.on({
           mouseover: (e) => {
+            if (hoveredLayer && hoveredLayer !== e.target && geoLayer) {
+              geoLayer.resetStyle(hoveredLayer);
+            }
             if (code !== selectedMunCode) {
               e.target.setStyle({ weight: 2, color: '#111827' });
-              e.target.bringToFront();
-              if (selectedMunCode && layerByCode[selectedMunCode]) {
-                layerByCode[selectedMunCode].bringToFront();
-              }
+              hoveredLayer = e.target;
             }
+            showFloatingTooltip(tooltipHtml, e.originalEvent);
+          },
+          mousemove: (e) => {
+            showFloatingTooltip(tooltipHtml, e.originalEvent);
           },
           mouseout: (e) => {
             if (code !== selectedMunCode && geoLayer) {
               geoLayer.resetStyle(e.target);
             }
+            if (hoveredLayer === e.target) hoveredLayer = null;
+            hideFloatingTooltip();
           },
           click: () => {
+            hideFloatingTooltip();
             if (typeof onSelectMun === 'function') onSelectMun(code);
           },
         });
       },
     }).addTo(map);
 
-    // Ajustar encuadre: si hay municipio activo, destacarlo y centrarlo con contexto; si no, toda Navarra
     setTimeout(() => {
       if (!map || !geoLayer) return;
       map.invalidateSize();

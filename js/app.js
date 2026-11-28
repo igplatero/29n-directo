@@ -37,7 +37,13 @@
     return CFG.parties[s] || CFG.parties[s.toUpperCase()] || {
       color: CFG.defaultPartyColor,
       shortName: s,
+      logo: null,
     };
+  };
+
+  const renderPartyLogo = (meta, cls = 'party-logo') => {
+    if (!meta || !meta.logo) return '';
+    return `<img src="${meta.logo}" alt="" class="${cls}" loading="lazy" onerror="this.style.display='none'">`;
   };
 
   const showToast = (msg) => {
@@ -419,6 +425,7 @@
         return `
           <div class="seat-legend-item">
             <div class="seat-legend-left">
+              ${renderPartyLogo(meta, 'party-logo-sm')}
               <span class="party-swatch" style="background:${meta.color}"></span>
               <span class="seat-legend-name">${meta.shortName}</span>
             </div>
@@ -520,6 +527,7 @@
           <td class="party-cell">
             <div class="party-header-row">
               <span class="party-badge" style="background:${meta.color}"></span>
+              ${renderPartyLogo(meta, 'party-logo')}
               <span class="party-name">${meta.shortName}</span>
             </div>
             <span class="party-fullname">${c.denominacion}</span>
@@ -584,7 +592,7 @@
           <td class="num tabular">${fmtInt(m.censoTotal)}</td>
           <td class="num tabular">${fmtPct(m.pctEscrutado)}</td>
           <td class="num tabular">${fmtPct(m.pctParticipacion)}</td>
-          <td>${hasVotes ? `<span class="winner-tag"><span class="winner-dot" style="background:${meta.color}"></span>${meta.shortName}</span>` : '<span style="color:var(--ink-400)">Pendiente</span>'}</td>
+          <td>${hasVotes ? `<span class="winner-tag">${renderPartyLogo(meta, 'party-logo-xs')}<span class="winner-dot" style="background:${meta.color}"></span>${meta.shortName}</span>` : '<span style="color:var(--ink-400)">Pendiente</span>'}</td>
           <td class="num tabular">${hasVotes ? fmtPct(top.pct) : '—'}</td>
         </tr>
       `;
