@@ -1,1 +1,27 @@
+Logotipos esperados en la carpeta logos/ (formato PNG recomendado, fondo transparente):
 
+--- Convocatoria 2026 (29 de noviembre) ---
+upn-pp.png        -> UPN-PP (coalición)
+psoe.png          -> PSOE (ya incluido)
+bildu.png         -> EH Bildu (ya incluido)
+geroabai.png      -> Geroa Bai (ya incluido)
+vox.png           -> Vox (ya incluido)
+podemos.png       -> Podemos (nuevo)
+frenteamplio.png  -> Frente Amplio (nuevo)
+salf.png          -> SALF (Se acabó la fiesta) (nuevo)
+pacma.png         -> Pacma (nuevo)
+fo.png            -> Frente Obrero (FO) (nuevo)
+mundojusto.png    -> Mundo+Justo (nuevo)
+eguzkilore.png    -> Eguzkilore (nuevo)
+pcte.png          -> PCTE (nuevo)
+
+--- Convocatoria 2023 (23 de julio) ---
+psoe.png          -> PSN-PSOE
+pp.png            -> PP
+upn.png           -> UPN
+bildu.png         -> EH Bildu
+sumar.png         -> Sumar
+vox.png           -> Vox
+geroabai.png      -> Geroa Bai
+
+Nota: Si algún archivo PNG nuevo aún no está en la carpeta, el mapa muestra automáticamente un círculo con el color asignado a esa candidatura sin romper la visualización.
