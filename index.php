@@ -248,6 +248,7 @@ $h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
 
       <div class="map-stage">
         <div id="navarraMap" class="navarra-map"></div>
+        <div id="mapTooltip" class="map-floating-tooltip hidden" aria-hidden="true"></div>
         <div id="mapPlaceholder" class="map-placeholder hidden">
           <div class="map-placeholder-inner">
             <strong>Falta la capa geográfica de municipios</strong>
