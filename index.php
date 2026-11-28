@@ -27,6 +27,10 @@ $h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 
+    <!-- Leaflet para mapa interactivo de los 272 municipios -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -226,6 +230,35 @@ $h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
       </div>
     </section>
 
+        <!-- Mapa interactivo de los 272 municipios de Navarra -->
+    <section class="card map-card" id="mapSection" aria-label="Mapa electoral de los 272 municipios de Navarra">
+      <div class="card-header-inline">
+        <div>
+          <h2 class="card-title">Mapa electoral de Navarra</h2>
+          <p class="card-desc">Toca cualquier municipio para abrir sus resultados y su URL. El municipio activo aparece destacado.</p>
+        </div>
+        <div class="map-controls">
+          <div class="map-mode-switch" role="group" aria-label="Variable del mapa">
+            <button type="button" class="map-mode-btn active" data-mode="winner">1.ª fuerza</button>
+            <button type="button" class="map-mode-btn" data-mode="participation">Participación</button>
+          </div>
+          <button type="button" class="btn-outline-sm" id="btnResetMapZoom" title="Ver toda Navarra">Ver Navarra</button>
+        </div>
+      </div>
+
+      <div class="map-stage">
+        <div id="navarraMap" class="navarra-map"></div>
+        <div id="mapPlaceholder" class="map-placeholder hidden">
+          <div class="map-placeholder-inner">
+            <strong>Falta la capa geográfica de municipios</strong>
+            <p>Coloca el archivo <code>navarra_municipios.geojson</code> (IDENA / IGN) dentro de la carpeta <code>data/</code> para activar automáticamente el mapa interactivo de los 272 municipios.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-legend" id="mapLegend" aria-label="Leyenda del mapa"></div>
+    </section>
+
     <!-- Aviso informativo cuando el escrutinio está al 0% -->
     <div class="zero-notice hidden" id="zeroNotice">
       <div class="zero-notice-icon" aria-hidden="true">i</div>
@@ -332,6 +365,7 @@ $h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   <script src="js/config.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/simulator.js"></script>
+  <script src="js/map.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
