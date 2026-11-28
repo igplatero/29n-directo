@@ -1285,3 +1285,153 @@ body {
     flex: 1;
   }
 }
+
+/* ==========================================================================
+   MAPA INTERACTIVO DE LOS 272 MUNICIPIOS DE NAVARRA
+   ========================================================================== */
+.map-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.map-mode-switch {
+  display: inline-flex;
+  background: #E5E9EF;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.map-mode-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-700);
+  cursor: pointer;
+}
+
+.map-mode-btn.active {
+  background: #FFFFFF;
+  color: var(--dn-blue);
+  box-shadow: var(--shadow-sm);
+}
+
+.map-stage {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #F8FAFC;
+}
+
+.navarra-map {
+  width: 100%;
+  height: 460px;
+  background: #F8FAFC;
+  z-index: 1;
+}
+
+.map-placeholder {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: #F8FAFC;
+}
+
+.map-placeholder-inner {
+  max-width: 480px;
+}
+
+.map-placeholder-inner strong {
+  display: block;
+  font-size: 15px;
+  color: var(--dn-blue-dark);
+  margin-bottom: 6px;
+}
+
+.map-placeholder-inner p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-700);
+}
+
+.map-placeholder-inner code {
+  background: #E2E8F0;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--ink-700);
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.map-legend-item i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+/* Tooltips de Leaflet */
+.leaflet-tooltip {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  padding: 8px 10px;
+}
+
+.map-tt-title {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink-900);
+  margin-bottom: 3px;
+}
+
+.map-tt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-900);
+}
+
+.map-tt-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.map-tt-meta {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--ink-500);
+}
+
+@media (max-width: 640px) {
+  .navarra-map {
+    height: 350px;
+  }
+}
