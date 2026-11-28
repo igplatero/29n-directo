@@ -269,7 +269,17 @@
     // 10. Tabla de resultados por candidatura
     renderResultsTable(current, rec2023, isNavarra);
 
-    // 11. Tabla exploradora de los 272 municipios
+    // 11. Mapa interactivo de los 272 municipios
+    if (window.DN_MAP) {
+      window.DN_MAP.update({
+        munsData: state.selectedYear === '2026' ? state.activeData.muns2026 : state.activeData.muns2023,
+        selectedMunCode: state.selectedMunCode,
+        selectedYear: state.selectedYear,
+        onSelectMun: (code) => selectScope(code),
+      });
+    }
+
+    // 12. Tabla exploradora de los 272 municipios
     renderMunicipalitiesTable();
   }
 

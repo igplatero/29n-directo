@@ -14,6 +14,7 @@ window.DN_CONFIG = {
     municipiosEscrutinio2026: 'data/municipios_escrutinio_Navarra_2_0.csv',
     totalesEscrutinio2023: 'data/totales_escrutinio_2_07-23_ant.csv',
     municipiosEscrutinio2023: 'data/municipios_escrutinio_Navarra_2_07-23_ant.csv',
+    geojsonMunicipios: 'data/navarra_municipios.geojson',
   },
 
   // Intervalo de refresco automático en milisegundos (60s recomendado para respetar límites del servidor)
