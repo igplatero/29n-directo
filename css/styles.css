@@ -1435,3 +1435,44 @@ body {
     height: 350px;
   }
 }
+
+/* ==========================================================================
+   TOOLTIP FLOTANTE ÚNICO DEL MAPA + LOGOTIPOS DE CANDIDATURAS
+   ========================================================================== */
+.map-floating-tooltip {
+  position: absolute;
+  z-index: 600;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  padding: 8px 10px;
+  min-width: 185px;
+  max-width: 260px;
+  transition: opacity 0.08s ease;
+}
+
+.party-logo,
+.party-logo-sm,
+.party-logo-xs {
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: #FFFFFF;
+}
+
+.party-logo {
+  width: 22px;
+  height: 22px;
+}
+
+.party-logo-sm {
+  width: 20px;
+  height: 20px;
+}
+
+.party-logo-xs {
+  width: 16px;
+  height: 16px;
+}
