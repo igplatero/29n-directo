@@ -9,11 +9,11 @@
  */
 return [
     // Dominio base del repositorio oficial de descargas (sin barra final)
-    'base_url'   => 'https://URL_REPOSITORIO_MINISTERIO',
+    'base_url'   => 'https://prensa.29neleccionesgenerales.es',
 
     // Usuario y contraseña asignados a Diario de Noticias de Navarra
-    'api_user'   => 'TU_USUARIO_PRENSA',
-    'api_pass'   => 'TU_CLAVE_PRENSA',
+    'api_user'   => 'usuario270',
+    'api_pass'   => 'kVgMF4CG4PhL',
 
     // Cabecera User-Agent obligatoria (Cap. 4 del Manual: no dejar vacía)
     'user_agent' => 'DiarioDeNoticiasNavarra-Visor29N/1.0 (redaccion-web@noticiasdenavarra.com)',
@@ -23,5 +23,5 @@ return [
 
     // Token secreto por si ejecutas el cron vía HTTP/cPanel:
     // https://tudominio.com/elecciones/scripts/sync_api_interior.php?token=CAMBIA_ESTE_TOKEN
-    'cron_token' => 'CAMBIA_ESTE_TOKEN_SECRETO_LARGO',
+    'cron_token' => 'e4GTS8x)hn)wZfw',
 ];
