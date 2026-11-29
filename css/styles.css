@@ -1476,3 +1476,44 @@ body {
   width: 16px;
   height: 16px;
 }
+
+/* ==========================================================================
+   MODO IFRAME / EMBED (CMS bCube)
+   Oculta cabecera/pie redundantes y elimina márgenes/doble scroll
+   ========================================================================== */
+html.is-embed,
+body.is-embed {
+  background: transparent;
+  overflow-x: hidden;
+}
+
+body.is-embed .site-header {
+  position: static;
+  box-shadow: none;
+  border-bottom: 1px solid var(--border);
+}
+
+body.is-embed .header-top {
+  display: none;
+}
+
+body.is-embed .site-footer {
+  display: none;
+}
+
+body.is-embed .container {
+  max-width: 100%;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+body.is-embed .main-content {
+  padding-top: 14px;
+  padding-bottom: 16px;
+}
+
+body.is-embed .scrutiny-ribbon {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
