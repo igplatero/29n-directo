@@ -1,0 +1,72 @@
+<!-- =========================================================================
+     BLOQUE HTML PARA PEGAR EN TU PÁGINA DEL CMS bCube
+     Instrucciones:
+     1. Cambia la URL de `VISOR_URL` por la dirección donde alojes este proyecto.
+     2. Pega este bloque en un módulo HTML de tu página en bCube.
+     3. El iframe ajustará su altura automáticamente (sin doble barra de scroll)
+        y mantendrá sincronizados los enlaces de los 272 municipios con la URL
+        de tu periódico para compartir en WhatsApp, X, Facebook y Telegram.
+     ========================================================================= -->
+<div id="dn-elecciones-29n-wrap" style="width:100%;max-width:1120px;margin:0 auto;">
+  <iframe
+    id="dn-elecciones-29n-iframe"
+    src="about:blank"
+    title="Resultados Elecciones Generales 29N en Navarra en directo"
+    style="width:100%;height:1400px;border:0;display:block;overflow:hidden;background:transparent;"
+    scrolling="no"
+    loading="eager"
+    allow="clipboard-write"
+  ></iframe>
+</div>
+
+<script>
+(function () {
+  // 1. CAMBIA ESTA URL por la ruta real donde subas la carpeta del visor:
+  var VISOR_URL = 'https://tudominio.com/elecciones-29n/';
+
+  var iframe = document.getElementById('dn-elecciones-29n-iframe');
+  var wrap = document.getElementById('dn-elecciones-29n-wrap');
+  if (!iframe) return;
+
+  // 2. Pasar ?municipio=, ?ano=, ?demo= y la URL real de bCube al iframe
+  var pageUrl = new URL(window.location.href);
+  var target = new URL(VISOR_URL, window.location.href);
+  target.searchParams.set('embed', '1');
+  target.searchParams.set('parentUrl', pageUrl.origin + pageUrl.pathname);
+
+  ['municipio', 'ano', 'demo'].forEach(function (k) {
+    var v = pageUrl.searchParams.get(k);
+    if (v) target.searchParams.set(k, v);
+  });
+
+  iframe.src = target.toString();
+
+  // 3. Escuchar mensajes del visor (auto-altura, cambio de municipio y scroll)
+  window.addEventListener('message', function (e) {
+    var data = e.data;
+    if (!data || typeof data !== 'object') return;
+
+    if (data.type === 'dn-elecciones-resize' && data.height) {
+      iframe.style.height = Math.max(600, Math.ceil(data.height) + 12) + 'px';
+    }
+
+    if (data.type === 'dn-elecciones-route') {
+      try {
+        var nextUrl = new URL(window.location.href);
+        if (data.municipio) nextUrl.searchParams.set('municipio', data.municipio);
+        else nextUrl.searchParams.delete('municipio');
+
+        if (data.ano === '2023') nextUrl.searchParams.set('ano', '2023');
+        else nextUrl.searchParams.delete('ano');
+
+        window.history.replaceState({}, '', nextUrl.toString());
+      } catch (err) {}
+    }
+
+    if (data.type === 'dn-elecciones-scroll-top' && wrap) {
+      var top = wrap.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  });
+})();
+</script>

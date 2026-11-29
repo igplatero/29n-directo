@@ -367,6 +367,7 @@ $h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   <script src="js/parser.js"></script>
   <script src="js/simulator.js"></script>
   <script src="js/map.js"></script>
+  <script src="js/embed.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
