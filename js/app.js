@@ -172,8 +172,10 @@
     updateBrowserUrl(push);
     renderAll();
 
-    // Scroll suave al inicio del ámbito en móvil
-    if (window.innerWidth < 768) {
+    // Scroll suave al inicio del ámbito (o pedir al padre bCube que suba al inicio del iframe)
+    if (window.DN_EMBED && window.DN_EMBED.inIframe) {
+      window.DN_EMBED.requestParentScrollTop();
+    } else if (window.innerWidth < 768) {
       document.querySelector('.scope-hero')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
@@ -287,10 +289,17 @@
 
     // 12. Tabla exploradora de los 272 municipios
     renderMunicipalitiesTable();
+
+    // 13. Sincronización con CMS padre si está en iframe
+    if (window.DN_EMBED) {
+      const slug = isNavarra ? '' : current.slug;
+      window.DN_EMBED.notifyRouteChange(slug, state.selectedYear, document.title);
+      window.DN_EMBED.sendHeight(true);
+    }
   }
 
   function renderShareLinks(scopeName, current, yearLabel) {
-    const shareUrl = window.location.href;
+    const shareUrl = (window.DN_EMBED && window.DN_EMBED.getShareUrl()) || window.location.href;
     const sorted = [...current.candidaturas].sort((a, b) => b.votos - a.votos);
     const winner = sorted[0];
 
@@ -760,7 +769,8 @@
 
     document.getElementById('shareCopy').addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        const urlToCopy = (window.DN_EMBED && window.DN_EMBED.getShareUrl()) || window.location.href;
+        await navigator.clipboard.writeText(urlToCopy);
         const label = document.getElementById('shareCopyText');
         label.textContent = '¡Copiado!';
         showToast('URL copiada al portapapeles');
